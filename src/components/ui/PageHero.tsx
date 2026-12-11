@@ -37,12 +37,12 @@ export default function PageHero({
           ))}
         </nav>
         <div className="grid gap-y-9 pb-[clamp(48px,6vw,88px)] pt-[clamp(40px,6vw,96px)] lg:grid-cols-12">
-          <h1 className="display text-right !text-[clamp(2.5rem,6.6vw,6.4rem)] lg:col-span-11 lg:col-start-2" data-split>
+          <h1 className="display text-right !text-[clamp(2.5rem,6.6vw,6.4rem)] lg:col-span-11 lg:col-start-2" data-hero-title>
             {title}
           </h1>
           {children && (
             <div className="grid content-start gap-6 lg:col-span-12 lg:grid-cols-12 lg:items-end">
-              <div className="grid content-start gap-6 lg:col-span-5" data-hero-fade>
+              <div className="grid content-start gap-6 lg:col-span-5 [--i:1]" data-hero-fade>
                 {children}
               </div>
               <Dim className="hidden lg:col-span-6 lg:col-start-7 lg:mb-3 lg:block" from="end" />

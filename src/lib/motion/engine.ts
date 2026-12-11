@@ -32,8 +32,9 @@
                               (righe [data-hover-row], pannello [data-hover-panel])
 
    ─ Hero
-     data-hero                sequenza d'ingresso ([data-hero-fade], titolo data-split)
+     data-hero                la sezione d'apertura (parallasse del testo allo scroll)
      data-plan                la planimetria: muri, quote, arredi che entrano
+     ([data-hero-title] e [data-hero-fade] entrano col solo CSS: vedi globals.css)
    ===================================================================== */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -81,9 +82,8 @@ function boot(): void {
 
 /* ── Rivelazioni ───────────────────────────────────────────────────── */
 
-function splitHeadings(delayIn: (el: Element) => number | null): void {
+function splitHeadings(): void {
   $$('[data-split]').forEach((el) => {
-    const heroDelay = delayIn(el);
     SplitText.create(el, {
       type: 'lines',
       mask: 'lines',
@@ -96,8 +96,7 @@ function splitHeadings(delayIn: (el: Element) => number | null): void {
           duration: 1.25,
           ease: EXPO,
           stagger: 0.085,
-          delay: heroDelay ?? 0,
-          scrollTrigger: heroDelay === null ? { trigger: el, start: 'top 90%', once: true } : undefined,
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
         });
       },
     });
@@ -312,10 +311,17 @@ function pointer(signal: AbortSignal): void {
 function hero(delay: number, signal: AbortSignal): void {
   const section = document.querySelector<HTMLElement>('[data-hero]');
   if (!section) return;
-  gsap.to($$('[data-hero-fade]', section), { opacity: 1, y: 0, startAt: { y: 22 }, duration: 1.2, ease: EXPO, stagger: 0.09, delay: delay + 0.45 });
+  const text = section.querySelector('[data-hero-text]');
+  if (text) gsap.to(text, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true } });
 
   const plan = section.querySelector<HTMLElement>('[data-plan]');
   if (!plan) return;
+  // Se il motore arriva tardi (rete lenta) la tavola l'ha già mostrata il CSS
+  // di riserva: niente seconda entrata, restano solo i movimenti. Altrimenti
+  // `.engine` spegne la riserva e il disegno lo guida la timeline.
+  const piece = plan.querySelector('[data-piece]');
+  const late = !!piece && getComputedStyle(piece).opacity !== '0';
+  if (!late) document.documentElement.classList.add('engine');
   const tilt = plan.querySelector<HTMLElement>('.plan-tilt');
   // La posa di riposo (assonometria) va letta PRIMA del from() qui sotto, che
   // porta subito la tavola in piano: letta dopo, il puntatore la appiattiva.
@@ -325,7 +331,7 @@ function hero(delay: number, signal: AbortSignal): void {
 
   // La tavola: prima i muri, poi quote e finestre, infine gli arredi che
   // arrivano dall'ingresso e vanno ciascuno nella sua stanza.
-  const tl = gsap.timeline({ delay: delay + 0.1 });
+  const tl = gsap.timeline({ delay: delay + 0.1, paused: late });
   tl.to($$('.wall.s', plan), { strokeDashoffset: 0, duration: 1.9, ease: 'power3.inOut', stagger: 0.07 })
     .to($$('.thin.s, .brass.s', plan), { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut', stagger: 0.035 }, 0.7)
     .to($$('[data-fade]', plan), { opacity: 1, duration: 0.8, stagger: 0.06 }, 1.5)
@@ -335,8 +341,9 @@ function hero(delay: number, signal: AbortSignal): void {
       { opacity: 1, x: 0, y: 0, rotation: 0, duration: 1.7, ease: EXPO, stagger: 0.11 },
       1.4,
     );
+  if (late) tl.progress(1);
   if (tilt && rest) {
-    tl.from(tilt, { rotationX: 0, rotation: 0, scale: 0.82, duration: 2.6, ease: 'power4.inOut' }, 0);
+    if (!late) tl.from(tilt, { rotationX: 0, rotation: 0, scale: 0.82, duration: 2.6, ease: 'power4.inOut' }, 0);
     gsap.to(plan, { yPercent: 12, opacity: 0.45, ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true } });
     if (fine()) {
       const rx = gsap.quickTo(tilt, 'rotationX', { duration: 1.2, ease: 'power3' });
@@ -364,8 +371,6 @@ function hero(delay: number, signal: AbortSignal): void {
       );
     }
   }
-  const text = section.querySelector('[data-hero-text]');
-  if (text) gsap.to(text, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true } });
 }
 
 /* ── Ciclo di vita di una pagina ───────────────────────────────────── */
@@ -377,8 +382,7 @@ export function initPage({ delay = 0 }: { delay?: number } = {}): () => void {
   const media = gsap.matchMedia();
   const ctx = gsap.context(() => {
     hero(delay, abort.signal);
-    // I titoli dentro la hero partono con la sequenza, gli altri allo scroll.
-    splitHeadings((el) => (el.closest('[data-hero]') ? delay + 0.2 : null));
+    splitHeadings();
     reveals();
     scrollLinked();
     horizontal(media);

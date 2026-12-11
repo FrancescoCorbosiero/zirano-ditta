@@ -8,6 +8,8 @@ import FloorPlan from './FloorPlan';
  * bottoni; sotto, la planimetria che si disegna e si inclina; al piede, i
  * nomi dei clienti. La tavola è misurata sull'altezza dello schermo, così
  * titolo, pianta e clienti stanno insieme nel primo colpo d'occhio.
+ * Testi e bottoni entrano col solo CSS (`data-hero-title`, `data-hero-fade`):
+ * non aspettano il JavaScript, che su un telefono in 4G può arrivare tardi.
  */
 export default function Hero() {
   return (
@@ -21,15 +23,18 @@ export default function Hero() {
       />
 
       <div data-hero-text className="wrap relative z-10 pt-[clamp(112px,14vh,160px)] text-center">
-        <h1 className="display mx-auto !text-[clamp(2.55rem,6vw,6.4rem)]" data-split>
-          Traslochi e montaggi.
-          <br />
-          Installazioni e depositi.
+        <h1 className="display mx-auto !text-[clamp(2.55rem,6vw,6.4rem)]">
+          <span className="block" data-hero-title>
+            Traslochi e montaggi.
+          </span>
+          <span className="block [--i:1]" data-hero-title>
+            Installazioni e depositi.
+          </span>
         </h1>
         <p className="lead mx-auto mt-6 max-w-[34ch] sm:max-w-[62ch]" data-hero-fade>
           Una sola squadra per case, uffici e negozi. Da Meda, in Brianza e a Milano.
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3" data-hero-fade>
+        <div className="mt-8 flex flex-wrap justify-center gap-3 [--i:1]" data-hero-fade>
           <Button href={QUOTE_HREF} variant="brass" magnetic>
             Richiedi un preventivo
           </Button>
@@ -48,7 +53,7 @@ export default function Hero() {
       <div className="relative z-10 mt-auto">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full h-24 bg-gradient-to-t from-notte to-transparent" />
         <div className="bg-notte">
-          <ClientStrip />
+          <ClientStrip className="[--i:3]" />
         </div>
       </div>
     </section>

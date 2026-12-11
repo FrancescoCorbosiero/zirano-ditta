@@ -32,9 +32,10 @@ export const viewport: Viewport = {
 
 /* Prima del primo fotogramma: segna che JavaScript c'è (`js`), accende gli
    stati iniziali delle animazioni (solo se il movimento è permesso) e, alla
-   prima pagina della visita, l'intro con il logo. Se il motore non arriva,
-   dopo 6 s tutto torna visibile. */
-const BOOT = `(function(){var d=document.documentElement;d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion');try{if(!sessionStorage.getItem('z-intro')){sessionStorage.setItem('z-intro','1');d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},2700)}}catch(e){}setTimeout(function(){if(!window.__motion)d.classList.remove('motion')},6000)})()`;
+   prima pagina della visita, l'intro con il logo (`--intro` fa partire le
+   hero dopo il sipario). Se il motore non arriva, dopo 6 s tutto torna
+   visibile; le hero non lo aspettano mai (vedi globals.css). */
+const BOOT = `(function(){var d=document.documentElement;d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion');try{if(!sessionStorage.getItem('z-intro')){sessionStorage.setItem('z-intro','1');d.classList.add('intro');d.style.setProperty('--intro','1.5s');setTimeout(function(){d.classList.remove('intro')},2700);setTimeout(function(){d.style.removeProperty('--intro')},6000)}}catch(e){}setTimeout(function(){if(!window.__motion)d.classList.remove('motion')},6000)})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

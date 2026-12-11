@@ -489,7 +489,28 @@ html.motion [data-rule]:not(.is-in) { transform: scaleX(0); }
 html.motion [data-img-reveal] { clip-path: inset(0 0 100% 0); }
 html.motion [data-draw] .s { stroke-dasharray: 1; stroke-dashoffset: 1; }
 html.motion [data-plan] [data-piece], html.motion [data-plan] [data-fade] { opacity: 0; }
-html.motion [data-hero-fade] { opacity: 0; }
+
+/* Ingresso delle hero: solo CSS, così il primo colpo d'occhio non aspetta il
+   motore (su un telefono in 4G il JavaScript può arrivare dopo secondi).
+   `backwards`: a fine corsa non resta nulla in linea (bottoni magnetici,
+   parallasse). `--intro` lo mette lo script di avvio alla prima visita, per
+   partire dopo il sipario; `--i` è l'ordine nella cascata. */
+html.motion [data-hero-title] {
+  animation: hero-title 1.25s var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--intro, 0s) + 0.15s + var(--i, 0) * 0.085s);
+}
+html.motion [data-hero-fade] {
+  animation: hero-fade 1.2s var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--intro, 0s) + 0.45s + var(--i, 0) * 0.09s);
+}
+@keyframes hero-title { from { transform: translateY(0.7em); clip-path: inset(-0.2em -0.2em 100% -0.2em); } to { clip-path: inset(-0.2em); } }
+@keyframes hero-fade { from { opacity: 0; transform: translateY(22px); } }
+/* La planimetria la disegna il motore; se non è partito in tempo, appare
+   comunque (il motore mette `.engine` quando prende in mano la tavola). */
+html.motion:not(.engine) [data-plan] :is(.s, [data-piece], [data-fade]) {
+  animation: plan-show 0.9s ease calc(var(--intro, 0s) + 2.6s) forwards;
+}
+@keyframes plan-show { to { opacity: 1; stroke-dashoffset: 0; } }
 
 /* Ingresso della pagina a ogni navigazione. */
 /* `backwards`, non `both`: a fine corsa l'animazione non deve restare attiva,
